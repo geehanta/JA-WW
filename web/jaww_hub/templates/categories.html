@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block crumbs %}Administration / <b>Categories</b>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="icon">{{ icon('tag') }}</div>
+  <div class="grow"><h1>Sampling categories</h1><div class="muted">Changes reach the tablets on their next sync</div></div>
+  <a class="btn dark" href="{{ url_for('portal.category_edit') }}">Add category {{ icon('plus') }}</a>
+</div>
+<div class="card flush">
+  <table>
+    <tr><th>Category</th><th>Form</th><th>Records</th><th>Status</th></tr>
+    {% for c, n in rows %}
+    <tr class="link" onclick="location='{{ url_for('portal.category_edit', cid=c.id) }}'">
+      <td><div style="display:flex;align-items:center;gap:12px"><div class="page-head" style="margin:0"><div class="icon" style="width:36px;height:36px">{{ icon(c.icon_key) }}</div></div>
+        <div><b>{{ c.name }}</b><div class="small muted mono">{{ c.id }}{{ ' · built-in' if c.built_in }}</div></div></div></td>
+      <td>{{ c.template|capitalize }}</td><td>{{ n }}</td>
+      <td>{% if c.active %}<span class="pill"><span class="dot green"></span>On tablets</span>{% else %}<span class="pill"><span class="dot grey"></span>Hidden</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{#- Shared layout for Hub and Console: sidebar (black brand block + the app's
+    own _nav.html) and the main content area. -#}
+{% from "_icons.html" import icon %}
+{% from "_theme.html" import theme_head, theme_button %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ product }}{% endblock %} · {{ product }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  {{ theme_head() }}
+  <link rel="stylesheet" href="{{ url_for('ui.static', filename='app.css') }}">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="logo-img" src="{{ url_for('ui.static', filename='logo.png') }}" alt="Logo">
+      <div><b>{{ product }}</b><span>{{ tagline }}</span></div>
+    </div>
+    <nav class="nav">{% include "_nav.html" %}</nav>
+    <div class="foot">
+      <div class="avatar">{{ me.full_name[:1]|upper }}</div>
+      <div style="flex:1;min-width:0"><div style="font-weight:600">{{ me.full_name }}</div>
+        <div class="muted small">{{ me.role_label }}</div></div>
+      <a href="{{ url_for('portal.logout') }}" title="Sign out" class="muted">{{ icon('out') }}</a>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="crumbs">{% block crumbs %}{% endblock %}</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="muted small">{{ me.username }}</span>{{ theme_button() }}
+      </div>
+    </div>
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in msgs %}<div class="alert {{ 'err' if cat == 'error' else 'ok' }}">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

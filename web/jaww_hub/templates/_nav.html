@@ -1,0 +1,14 @@
+{#- HUB sidebar. -#}
+{% set ep = request.endpoint %}
+<div class="label">Main</div>
+<a href="{{ url_for('portal.home') }}" class="{{ 'on' if ep == 'portal.home' }}">{{ icon('home') }}Overview</a>
+<a href="{{ url_for('portal.records') }}" class="{{ 'on' if ep in ('portal.records','portal.record_detail') }}">{{ icon('list') }}Staged records</a>
+<a href="{{ url_for('portal.sync_log') }}" class="{{ 'on' if ep == 'portal.sync_log' }}">{{ icon('sync') }}Sync monitor
+  {% if nav_sync_errors %}<span class="badge red">{{ nav_sync_errors }}</span>{% endif %}</a>
+<a href="{{ url_for('portal.transfer') }}" class="{{ 'on' if ep == 'portal.transfer' }}">{{ icon('cloud') }}Transfer to lab
+  {% if nav_not_in_master %}<span class="badge teal">{{ nav_not_in_master }}</span>{% endif %}</a>
+{% if me.role == 'admin' %}
+<div class="label">Administration</div>
+<a href="{{ url_for('portal.users') }}" class="{{ 'on' if ep in ('portal.users','portal.user_edit') }}">{{ icon('users') }}Users</a>
+<a href="{{ url_for('portal.categories') }}" class="{{ 'on' if ep in ('portal.categories','portal.category_edit') }}">{{ icon('tag') }}Categories</a>
+{% endif %}

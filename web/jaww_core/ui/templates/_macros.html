@@ -1,0 +1,23 @@
+{#- Small shared bits. -#}
+{% macro completion(pct) -%}
+<span class="bar"><i style="width:{{ pct }}%"></i></span> <span class="small muted">{{ pct }}%</span>
+{%- endmacro %}
+
+{% macro batch_pill(b) -%}
+{% if b.rejected %}<span class="pill"><span class="dot red"></span>{{ b.rejected }} rejected</span>
+{% else %}<span class="pill"><span class="dot green"></span>OK</span>{% endif %}
+{%- endmacro %}
+
+{% macro photo_pill(rec) -%}
+{% set total = rec.media|length %}{% set got = rec.media|selectattr('received')|list|length %}
+{% if total == 0 %}<span class="pill"><span class="dot grey"></span>No photo</span>
+{% elif got < total %}<span class="pill"><span class="dot amber"></span>{{ got }}/{{ total }} photos</span>
+{% else %}<span class="pill"><span class="dot green"></span>{{ total }} photo{{ 's' if total > 1 }}</span>{% endif %}
+{%- endmacro %}
+
+{# Where a record is in the hand-over to the lab master database. #}
+{% macro master_pill(rec) -%}
+{% if rec.master_at %}<span class="pill"><span class="dot green"></span>In master</span>
+{% elif rec.exported_at %}<span class="pill"><span class="dot amber"></span>In bundle #{{ rec.bundle_seq }}</span>
+{% else %}<span class="pill"><span class="dot grey"></span>Not bundled yet</span>{% endif %}
+{%- endmacro %}

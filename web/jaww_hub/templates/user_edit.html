@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ user.full_name if user else 'New user' }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('portal.users') }}">Users</a> / <b>{{ user.full_name if user else 'New user' }}</b>{% endblock %}
+{% block content %}
+{% set v = form or {} %}
+<div class="page-head">
+  <div class="icon">{{ icon('users') }}</div>
+  <div class="grow"><h1>{{ 'Edit ' ~ user.full_name if user else 'Add a user' }}</h1></div>
+</div>
+<form class="card" method="post" style="max-width:560px">
+  {% for e in errors %}<div class="alert err">{{ e }}</div>{% endfor %}
+  <div class="field"><label>Full name</label>
+    <input type="text" name="full_name" required value="{{ v.full_name or (user.full_name if user) or '' }}"></div>
+  <div class="field"><label>Username {% if user %}(can't be changed){% endif %}</label>
+    <input type="text" name="username" {{ 'disabled' if user else 'required' }} value="{{ user.username if user else (v.username or '') }}" placeholder="e.g. jdoe"></div>
+  <div class="field"><label>Role</label>
+    {% set role = v.role or (user.role if user else 'collector') %}
+    <select name="role">
+      <option value="collector" {{ 'selected' if role == 'collector' }}>Field collector · tablet app only</option>
+      <option value="manager" {{ 'selected' if role == 'manager' }}>Data manager · portal + tablet</option>
+      <option value="admin" {{ 'selected' if role == 'admin' }}>Administrator · everything incl. users</option>
+    </select></div>
+  <div class="field"><label>{{ 'New password (leave blank to keep)' if user else 'Password' }}</label>
+    <input type="password" name="password" autocomplete="new-password" {{ '' if user else 'required' }}>
+    <span class="small muted">At least 8 characters, letters and numbers.</span></div>
+  <label class="check" style="margin-bottom:18px"><input type="checkbox" name="active" {{ 'checked' if (form and v.active) or (not form and (not user or user.active)) }}> Active (unticked = can't sign in anywhere)</label>
+  <div style="display:flex;gap:10px">
+    <button class="btn dark">Save</button>
+    <a class="btn" href="{{ url_for('portal.users') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

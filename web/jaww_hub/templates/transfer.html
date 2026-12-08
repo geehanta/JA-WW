@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Transfer to lab{% endblock %}
+{% block crumbs %}<b>Transfer to lab</b>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="icon">{{ icon('cloud') }}</div>
+  <div class="grow"><h1>Transfer to lab</h1>
+    <div class="muted">Carry bundles to the lab Console, bring its receipts back</div></div>
+  <form method="post" action="{{ url_for('portal.transfer_run') }}"><button class="btn">{{ icon('box') }}Create bundle now</button></form>
+</div>
+
+<div class="grid g4">
+  <div class="card kpi {{ 'warn' if pending }}"><b>{{ pending }}</b><span>Records waiting for the next bundle</span></div>
+  <div class="card kpi {{ 'warn' if to_carry }}"><b>{{ to_carry|length }}</b><span>Bundles not yet confirmed by the lab</span></div>
+  <div class="card kpi"><b>{{ bundles|selectattr('status','equalto','imported')|list|length }}</b><span>Bundles confirmed</span></div>
+  <div class="card kpi"><b>{{ auto_minutes or 'Off' }}{{ ' min' if auto_minutes }}</b><span>Automatic bundle interval</span></div>
+</div>
+
+{# The round trip in three steps #}
+<div class="grid mt" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card">
+    <div class="small muted">Step 1 · here</div>
+    <h2 style="margin-top:4px">Download bundles</h2>
+    <p class="muted small" style="margin:0 0 14px">One file with every bundle the lab hasn't confirmed yet.</p>
+    {% if to_carry %}
+      <a class="btn dark" href="{{ url_for('portal.transfer_download_waiting') }}">{{ icon('box') }}Download {{ to_carry|length }} bundle{{ 's' if to_carry|length > 1 }}</a>
+    {% else %}<span class="pill"><span class="dot green"></span>Nothing to carry</span>{% endif %}
+  </div>
+  <div class="card">
+    <div class="small muted">Step 2 · lab side</div>
+    <h2 style="margin-top:4px">Import in the Console</h2>
+    <p class="muted small" style="margin:0">Upload the file to OneDrive in your browser (or copy it to USB). On the lab network, open the Console, click <b>Import</b> and pick the file. Then download the receipts it offers.</p>
+  </div>
+  <div class="card">
+    <div class="small muted">Step 3 · here</div>
+    <h2 style="margin-top:4px">Upload receipts</h2>
+    <form method="post" action="{{ url_for('portal.transfer_receipt_upload') }}" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:10px">
+      <input type="file" name="files" accept=".json,.zip" multiple required style="font:inherit">
+      <button class="btn dark" style="align-self:flex-start">{{ icon('check') }}Apply receipts</button>
+    </form>
+  </div>
+</div>
+
+<div class="card flush mt">
+  <div style="padding:16px 16px 4px"><h2>Bundles</h2></div>
+  <table>
+    <tr><th>#</th><th>Created</th><th>Records</th><th>Photos</th><th>Size</th><th>Downloaded</th><th>Lab status</th><th></th></tr>
+    {% for b in bundles %}
+    <tr>
+      <td><b>{{ b.seq }}</b><div class="mono small muted">{{ b.file_name }}</div></td>
+      <td>{{ b.created_at|local }}<div class="small muted">by {{ b.created_by }}</div></td>
+      <td>{{ b.record_count }}</td><td>{{ b.photo_count }}</td><td>{{ b.size_bytes|filesize }}</td>
+      <td class="muted">{{ b.downloaded_at|ago if b.downloaded_at else '—' }}</td>
+      <td>{% if b.status == 'imported' %}<span class="pill"><span class="dot green"></span>Imported {{ b.imported_at|ago }}</span>
+          {% elif b.status == 'failed' %}<span class="pill" title="{{ b.detail }}"><span class="dot red"></span>Import errors</span>
+          {% else %}<span class="pill"><span class="dot amber"></span>Awaiting lab</span>{% endif %}</td>
+      <td style="white-space:nowrap">
+        <a class="btn" style="height:32px;font-size:12px" href="{{ url_for('portal.transfer_download', seq=b.seq) }}">Download</a>
+        {% if b.status != 'imported' and me.role == 'admin' %}
+        <form method="post" action="{{ url_for('portal.transfer_resend', seq=b.seq) }}" style="display:inline" onsubmit="return confirm('Put these records back in the queue for the next bundle?')">
+          <button class="btn" style="height:32px;font-size:12px">Resend</button></form>{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="muted" style="padding:24px 16px">No bundles yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<p class="small muted mt">Files are kept on this PC in <span class="mono">{{ folder }}</span></p>
+{% endblock %}

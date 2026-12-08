@@ -1,0 +1,10 @@
+# JA-WW web apps (Hub + Console). Install with: pip install -r requirements.txt
+Flask>=3.0,<4
+Flask-SQLAlchemy>=3.1,<4
+SQLAlchemy>=2.0,<3
+bcrypt>=4.1
+PyJWT>=2.8
+python-dotenv>=1.0
+waitress>=3.0
+# Console only (SQL Server driver) – installed on the lab machine:
+# pymssql>=2.3

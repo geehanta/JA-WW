@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import completion, photo_pill, master_pill %}
+{% block title %}Staged records{% endblock %}
+{% block crumbs %}<b>Staged records</b>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="icon">{{ icon('list') }}</div>
+  <div class="grow"><h1>Staged records</h1>
+    <div class="muted">{{ total }} record{{ 's' if total != 1 }} on this hub · analysis happens in the lab Console</div></div>
+</div>
+<div class="card flush">
+  <form class="toolbar" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search title, Project-ID, collector, barcode" style="flex:1;min-width:220px">
+    <select name="category" onchange="this.form.submit()">
+      <option value="">All categories</option>
+      {% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if c.id == cat }}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <select name="state" onchange="this.form.submit()">
+      <option value="">Any status</option>
+      <option value="waiting" {{ 'selected' if state == 'waiting' }}>Not yet in master</option>
+      <option value="master" {{ 'selected' if state == 'master' }}>In master</option>
+    </select>
+    <button class="btn">{{ icon('search') }}Search</button>
+  </form>
+  <table>
+    <tr><th>Record</th><th>Collector</th><th>Received</th><th>Completion</th><th>Photos</th><th>Lab</th></tr>
+    {% for r in items %}
+    <tr class="link" onclick="location='{{ url_for('portal.record_detail', rid=r.id) }}'">
+      <td><b>{{ r.title }}</b><div class="small muted">{{ r.category.name }}</div></td>
+      <td>{{ r.collected_by }}</td>
+      <td>{{ r.last_received_at|local }}</td>
+      <td>{{ completion(r.completion) }}</td>
+      <td>{{ photo_pill(r) }}</td>
+      <td>{{ master_pill(r) }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted" style="padding:28px 16px">No records match.</td></tr>
+    {% endfor %}
+  </table>
+  {% if pages > 1 %}
+  <div class="pager">
+    {% set args = dict(request.args) %}
+    {% if page > 1 %}{% set _ = args.update(page=page-1) %}<a class="btn" href="?{{ args|urlencode }}">{{ icon('back') }}Back</a>{% else %}<span></span>{% endif %}
+    <span class="muted">Page {{ page }} of {{ pages }}</span>
+    {% set args = dict(request.args) %}
+    {% if page < pages %}{% set _ = args.update(page=page+1) %}<a class="btn" href="?{{ args|urlencode }}">Next{{ icon('next') }}</a>{% else %}<span></span>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

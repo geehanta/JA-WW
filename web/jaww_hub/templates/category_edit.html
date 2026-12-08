@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ cat.name if cat else 'New category' }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('portal.categories') }}">Categories</a> / <b>{{ cat.name if cat else 'New category' }}</b>{% endblock %}
+{% block content %}
+{% set v = form or {} %}
+<div class="page-head">
+  <div class="icon">{{ icon('tag') }}</div>
+  <div class="grow"><h1>{{ 'Edit ' ~ cat.name if cat else 'Add a category' }}</h1></div>
+</div>
+<form class="card" method="post" style="max-width:560px">
+  {% for e in errors %}<div class="alert err">{{ e }}</div>{% endfor %}
+  <div class="field"><label>Name</label>
+    <input type="text" name="name" required value="{{ v.name or (cat.name if cat) or '' }}" placeholder="e.g. Soil Sampling"></div>
+  <div class="field"><label>Icon</label>
+    {% set cur = v.icon_key or (cat.icon_key if cat else 'science') %}
+    <div style="display:flex;gap:8px">
+      {% for i in icons %}
+      <label style="cursor:pointer"><input type="radio" name="icon_key" value="{{ i }}" {{ 'checked' if i == cur }} style="display:none" onchange="this.form.querySelectorAll('.ic').forEach(e=>e.style.borderColor='var(--line)');this.nextElementSibling.style.borderColor='var(--teal)'">
+        <span class="ic" style="width:44px;height:44px;border-radius:12px;border:1.5px solid {{ 'var(--teal)' if i == cur else 'var(--line)' }};display:grid;place-items:center;background:var(--surface)">{{ icon(i) }}</span></label>
+      {% endfor %}
+    </div></div>
+  <div class="field"><label>Form on the tablet {% if cat and cat.built_in %}(built-in categories keep their own form){% endif %}</label>
+    {% set tpl = v.template or (cat.template if cat else 'basic') %}
+    <select name="template" {{ 'disabled' if cat and cat.built_in }}>
+      {% for k, label in templates.items() %}<option value="{{ k }}" {{ 'selected' if k == tpl }}>{{ label }}</option>{% endfor %}
+    </select></div>
+  <label class="check" style="margin-bottom:18px"><input type="checkbox" name="active" {{ 'checked' if (form and v.active) or (not form and (not cat or cat.active)) }}> Show on tablets (unticked = hidden; existing data is kept)</label>
+  <div style="display:flex;gap:10px">
+    <button class="btn dark">Save</button>
+    <a class="btn" href="{{ url_for('portal.categories') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% from "_icons.html" import icon %}
+{% from "_theme.html" import theme_head, theme_button %}
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · {{ product }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  {{ theme_head() }}
+  <link rel="stylesheet" href="{{ url_for('ui.static', filename='app.css') }}">
+</head>
+<body>
+<div class="login-wrap">
+  {{ theme_button() }}
+  <form class="card login" method="post" style="padding:32px">
+    <img class="logo-img" src="{{ url_for('ui.static', filename='logo.png') }}" alt="Logo">
+    <h1>{{ product }}</h1>
+    <p>{{ tagline }}</p>
+    {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+    <div class="field"><label for="u">Username</label>
+      <input type="text" id="u" name="username" autocomplete="username" autofocus required></div>
+    <div class="field"><label for="p">Password</label>
+      <input type="password" id="p" name="password" autocomplete="current-password" required></div>
+    <button class="btn dark" style="width:100%;justify-content:center;height:46px;margin-top:6px">Sign in</button>
+    <p class="small" style="margin:18px 0 0">Field collectors sign in on the tablet app only.</p>
+  </form>
+</div>
+</body></html>
