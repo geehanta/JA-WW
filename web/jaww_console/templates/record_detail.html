@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import completion %}
+{% block title %}{{ rec.title }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('portal.records', category=rec.category_id) }}">{{ rec.category.name }}</a> / <b>{{ rec.title }}</b>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="icon">{{ icon(rec.category.icon_key) }}</div>
+  <div class="grow"><h1>{{ rec.title }}</h1>
+    <div class="muted mono small">{{ rec.id }}</div></div>
+  <div style="display:flex;gap:14px;align-items:center">{{ completion(rec.completion) }}</div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Answers</h2>
+    <div class="kv">
+      <div>Category</div><div>{{ rec.category.name }}</div>
+      <div>Collected by</div><div>{{ rec.collected_by }}{% if rec.device_id %} <span class="muted small">· {{ rec.device_id }}</span>{% endif %}</div>
+      <div>Collected on</div><div>{{ rec.created_at|local }}</div>
+      {% for label, value in fields %}<div>{{ label }}</div><div>{{ value }}</div>{% endfor %}
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Photos</h2>
+      <div class="photos">
+        {% for m in rec.media %}
+          {% if m.received %}<a href="{{ url_for('portal.media_file', mid=m.id) }}" target="_blank"><img src="{{ url_for('portal.media_file', mid=m.id) }}" alt="{{ m.field_key }}"></a>
+          {% else %}<div class="missing">Expected, not uploaded yet<br>{{ m.field_key }}</div>{% endif %}
+        {% else %}<span class="muted">No photos on this record.</span>{% endfor %}
+      </div>
+    </div>
+    <div class="card mt">
+      <h2>Bag barcodes</h2>
+      {% for b in rec.barcodes %}
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
+          <span class="mono">{{ b.code }}</span>
+          {% if duplicates[b.code] %}<span class="pill"><span class="dot red"></span>Also on {{ duplicates[b.code] }} other record(s)</span>{% endif %}
+        </div>
+      {% else %}<span class="muted">None scanned.</span>{% endfor %}
+    </div>
+    <div class="card mt">
+      <h2>Location</h2>
+      {% if rec.latitude %}
+        <div class="mono">{{ '%.5f'|format(rec.latitude) }}, {{ '%.5f'|format(rec.longitude) }}</div>
+        <div class="muted small">±{{ rec.gps_accuracy_m|round|int if rec.gps_accuracy_m else '?' }} m ·
+          <a style="color:var(--teal)" target="_blank" href="https://www.openstreetmap.org/?mlat={{ rec.latitude }}&mlon={{ rec.longitude }}#map=16/{{ rec.latitude }}/{{ rec.longitude }}">Open map</a></div>
+      {% else %}<span class="muted">No GPS fix.</span>{% endif %}
+    </div>
+    <div class="card mt">
+      <h2>Provenance</h2>
+      <div class="small" style="line-height:1.8">
+        Collected {{ rec.created_at|local }} by <b>{{ rec.collected_by }}</b><br>
+        Last changed on tablet {{ rec.updated_at|local }}<br>
+        Tablet: {{ rec.device_id or '—' }}<br>
+        In master since {{ rec.first_received_at|local }}, updated {{ rec.sync_count }}×
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

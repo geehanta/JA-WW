@@ -1,0 +1,10 @@
+# JA-WW Console (lab server). Install with:
+#   python3 -m pip install --user -r requirements-console.txt
+Flask>=3.0,<4
+Flask-SQLAlchemy>=3.1,<4
+SQLAlchemy>=2.0,<3
+bcrypt>=4.1
+PyJWT>=2.8
+python-dotenv>=1.0
+waitress>=3.0
+pymssql>=2.3

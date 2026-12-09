@@ -1,0 +1,20 @@
+{#- CONSOLE sidebar. -#}
+{% set ep = request.endpoint %}
+{% if demo_db %}<div class="alert err small" style="margin:10px 0 0">Demo database (SQLite). Set JAWW_SQL_SERVER in .env for SQL Server.</div>{% endif %}
+<div class="label">Main</div>
+<a href="{{ url_for('portal.home') }}" class="{{ 'on' if ep == 'portal.home' }}">{{ icon('home') }}Dashboard</a>
+<a href="{{ url_for('portal.records') }}" class="{{ 'on' if ep in ('portal.records','portal.record_detail') and not request.args.get('category') }}">{{ icon('list') }}All records</a>
+<a href="{{ url_for('portal.health') }}" class="{{ 'on' if ep == 'portal.health' }}">{{ icon('check') }}Data health</a>
+<div class="label">Categories</div>
+<div class="group">
+  {% for cat, n in nav_categories %}
+  <a href="{{ url_for('portal.records', category=cat.id) }}" class="{{ 'on' if request.args.get('category') == cat.id }}">{{ icon(cat.icon_key) }}{{ cat.name }}<span class="badge teal">{{ n }}</span></a>
+  {% else %}<div class="muted small" style="padding:8px 10px">Appear after the first import</div>{% endfor %}
+</div>
+<div class="label">Transfer</div>
+{% if can_import %}<a href="{{ url_for('portal.import_page') }}" class="{{ 'on' if ep == 'portal.import_page' }}">{{ icon('box') }}Import from Hub</a>{% endif %}
+<a href="{{ url_for('portal.bundles') }}" class="{{ 'on' if ep == 'portal.bundles' }}">{{ icon('cloud') }}Bundles &amp; receipts</a>
+{% if me.role == 'admin' %}
+<div class="label">Administration</div>
+<a href="{{ url_for('portal.access') }}" class="{{ 'on' if ep == 'portal.access' }}">{{ icon('users') }}Console access</a>
+{% endif %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import completion, photo_pill %}
+{% block title %}Records{% endblock %}
+{% block crumbs %}Records / <b>{{ category.name if category else 'All' }}</b>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="icon">{{ icon(category.icon_key if category else 'list') }}</div>
+  <div class="grow"><h1>{{ category.name if category else 'All records' }}</h1>
+    <div class="muted">{{ total }} record{{ 's' if total != 1 }} match</div></div>
+  {% set qs = request.query_string.decode() %}
+  <a class="btn dark" href="{{ url_for('portal.records_csv') }}{{ '?' ~ qs if qs }}">Export CSV</a>
+</div>
+<div class="card flush">
+  <form class="toolbar" method="get">
+    <input type="search" name="q" value="{{ a.q }}" placeholder="Search title, Project-ID, notes, barcode" style="flex:1;min-width:200px">
+    <select name="category">
+      <option value="">All categories</option>
+      {% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if c.id == a.category }}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <select name="collector">
+      <option value="">All collectors</option>
+      {% for c in collectors %}<option {{ 'selected' if c == a.collector }}>{{ c }}</option>{% endfor %}
+    </select>
+    <select name="project">
+      <option value="">All projects</option>
+      {% for p in projects %}<option {{ 'selected' if p == a.project }}>{{ p }}</option>{% endfor %}
+    </select>
+    <input type="text" name="from" value="{{ a.get('from','') }}" placeholder="From YYYY-MM-DD" style="width:150px">
+    <input type="text" name="to" value="{{ a.get('to','') }}" placeholder="To YYYY-MM-DD" style="width:150px">
+    <button class="btn">{{ icon('search') }}Filter</button>
+  </form>
+  <table>
+    <tr><th>Record</th><th>Project-ID</th><th>Collector</th><th>Collected</th><th>Completion</th><th>Photos</th></tr>
+    {% for r in items %}
+    <tr class="link" onclick="location='{{ url_for('portal.record_detail', rid=r.id) }}'">
+      <td><b>{{ r.title }}</b>{% if not category %}<div class="small muted">{{ r.category.name }}</div>{% endif %}</td>
+      <td>{{ r.project_id or '—' }}</td><td>{{ r.collected_by }}</td>
+      <td>{{ r.created_at|local }}</td><td>{{ completion(r.completion) }}</td><td>{{ photo_pill(r) }}</td>
+    </tr>
+    {% else %}<tr><td colspan="6" class="muted" style="padding:28px 16px">No records match.</td></tr>{% endfor %}
+  </table>
+  {% if pages > 1 %}
+  <div class="pager">
+    {% set args = dict(request.args) %}
+    {% if page > 1 %}{% set _ = args.update(page=page-1) %}<a class="btn" href="?{{ args|urlencode }}">{{ icon('back') }}Back</a>{% else %}<span></span>{% endif %}
+    <span class="muted">Page {{ page }} of {{ pages }}</span>
+    {% set args = dict(request.args) %}
+    {% if page < pages %}{% set _ = args.update(page=page+1) %}<a class="btn" href="?{{ args|urlencode }}">Next{{ icon('next') }}</a>{% else %}<span></span>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Data health{% endblock %}
+{% block crumbs %}<b>Data health</b>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="icon">{{ icon('check') }}</div>
+  <div class="grow"><h1>Data health</h1><div class="muted">Automatic quality checks on the master database</div></div>
+</div>
+
+<div class="grid g4">
+  {% set errs = checks|selectattr('severity','equalto','error')|rejectattr('ok')|list %}
+  {% set warns = checks|selectattr('severity','equalto','warn')|rejectattr('ok')|list %}
+  <div class="card kpi {{ 'warn' if errs }}"><b>{{ errs|length }}</b><span>Checks with errors</span></div>
+  <div class="card kpi"><b>{{ warns|length }}</b><span>Checks with warnings</span></div>
+  <div class="card kpi"><b>{{ checks|selectattr('ok')|list|length }}/{{ checks|length }}</b><span>Checks passing</span></div>
+  <div class="card kpi"><b>{{ size or '—' }}</b><span>Database size ({{ engine }})</span></div>
+</div>
+
+{% for c in checks %}
+<details class="card mt" {{ 'open' if not c.ok and c.severity == 'error' }} style="padding:0">
+  <summary style="list-style:none;cursor:pointer;padding:16px 18px;display:flex;align-items:center;gap:12px">
+    {% if c.ok %}<span class="pill"><span class="dot green"></span>OK</span>
+    {% elif c.severity == 'error' %}<span class="pill"><span class="dot red"></span>{{ c.count }}</span>
+    {% elif c.severity == 'warn' %}<span class="pill"><span class="dot amber"></span>{{ c.count }}</span>
+    {% else %}<span class="pill"><span class="dot grey"></span>{{ c.count }}</span>{% endif %}
+    <div style="flex:1"><b>{{ c.title }}</b><div class="small muted">{{ c.explain }}</div></div>
+  </summary>
+  {% if c.rows %}
+  <table>
+    {% for rec, detail in c.rows %}
+    <tr {% if rec %}class="link" onclick="location='{{ url_for('portal.record_detail', rid=rec.id) }}'"{% endif %}>
+      <td>{% if rec %}<b>{{ rec.title }}</b><div class="small muted">{{ rec.collected_by }} · {{ rec.created_at|local }}</div>{% else %}{{ detail }}{% endif %}</td>
+      <td class="small">{{ detail if rec }}</td>
+    </tr>
+    {% endfor %}
+    {% if c.count > c.rows|length %}<tr><td colspan="2" class="small muted">… and {{ c.count - c.rows|length }} more</td></tr>{% endif %}
+  </table>
+  {% endif %}
+</details>
+{% endfor %}
+
+<div class="card flush mt">
+  <div style="padding:16px 16px 4px"><h2>Database status</h2></div>
+  <table>
+    {% for name, n in counts %}<tr><td class="mono small">{{ name }}</td><td style="text-align:right"><b>{{ n }}</b></td></tr>{% endfor %}
+    <tr><td class="small muted">Photo folder</td><td class="mono small" style="text-align:right">{{ media_dir }}</td></tr>
+  </table>
+</div>
+{% endblock %}

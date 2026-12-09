@@ -60,16 +60,23 @@ class User(db.Model):
                                                  onupdate=utcnow)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime)
 
+    # Roles managed in the HUB. ("viewer" exists only in the CONSOLE: lab
+    # staff who may look at dashboards and records but change nothing.)
     ROLES = ("admin", "manager", "collector")
 
     @property
     def can_use_portal(self) -> bool:
-        return self.active and self.role in ("admin", "manager")
+        """Which roles may sign in to the web portal is set per app in
+        config PORTAL_ROLES (Hub: admin, manager; Console: + viewer)."""
+        from flask import current_app
+        roles = current_app.config.get("PORTAL_ROLES", ("admin", "manager"))
+        return bool(self.active and self.role in roles and self.password_hash)
 
     @property
     def role_label(self) -> str:
         return {"admin": "Administrator", "manager": "Data manager",
-                "collector": "Field collector"}.get(self.role, self.role)
+                "collector": "Field collector",
+                "viewer": "Viewer (read-only)"}.get(self.role, self.role)
 
 
 class Device(db.Model):
@@ -112,6 +119,8 @@ class SyncBatch(db.Model):
     __tablename__ = "sync_batches"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # CONSOLE only: the batch's id on the Hub (avoids importing it twice).
+    hub_batch_id: Mapped[int | None] = mapped_column(Integer, index=True)
     received_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
     username: Mapped[str] = mapped_column(String(64))
     device_id: Mapped[str | None] = mapped_column(String(64))

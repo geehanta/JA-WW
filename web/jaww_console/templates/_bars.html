@@ -1,0 +1,10 @@
+{# Horizontal bar list: rows = [(label, count, pct)] #}
+{% macro bars(rows, empty='No data yet') -%}
+{% for label, n, pct in rows %}
+<div style="display:flex;align-items:center;gap:10px;padding:6px 0">
+  <div style="width:38%;min-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ label }}">{{ label }}</div>
+  <div style="flex:1;height:10px;border-radius:5px;background:var(--chip);overflow:hidden"><i style="display:block;height:100%;width:{{ pct }}%;background:var(--teal);border-radius:5px"></i></div>
+  <b style="width:44px;text-align:right">{{ n }}</b>
+</div>
+{% else %}<div class="muted small">{{ empty }}</div>{% endfor %}
+{%- endmacro %}

@@ -18,6 +18,29 @@ from jinja2 import ChoiceLoader, FileSystemLoader
 UI_DIR = Path(__file__).resolve().parent / "ui"
 
 
+class PrefixMiddleware:
+    """Lets the app run behind a path prefix, e.g. the JupyterHub proxy
+    (http://10.0.48.34:8000/user/ghanta/proxy/8070/). The proxy strips the
+    prefix before forwarding; this puts it back into SCRIPT_NAME so every
+    link and redirect the app generates includes it.
+
+    The prefix comes from JAWW_URL_PREFIX, or per request from an
+    X-Forwarded-Prefix header if a proxy sends one."""
+
+    def __init__(self, wsgi_app, prefix: str = ""):
+        self.wsgi_app = wsgi_app
+        self.prefix = prefix.rstrip("/")
+
+    def __call__(self, environ, start_response):
+        prefix = (environ.get("HTTP_X_FORWARDED_PREFIX") or self.prefix).rstrip("/")
+        if prefix:
+            environ["SCRIPT_NAME"] = prefix
+            path = environ.get("PATH_INFO", "")
+            if path.startswith(prefix):  # proxy did NOT strip it
+                environ["PATH_INFO"] = path[len(prefix):] or "/"
+        return self.wsgi_app(environ, start_response)
+
+
 def setup_ui(app: Flask, *, product: str, tagline: str) -> None:
     # App templates first, then the shared ones.
     app.jinja_loader = ChoiceLoader([

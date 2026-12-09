@@ -65,7 +65,8 @@ def login():
             db.session.commit()
             nxt = request.args.get("next", "")
             # Only relative redirects (prevents open-redirect abuse).
-            return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//")
+            # script_root re-adds a proxy prefix (e.g. JupyterHub) if any.
+            return redirect(request.script_root + nxt if nxt.startswith("/") and not nxt.startswith("//")
                             else url_for("portal.home"))
     return render_template("login.html", error=error)
 

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Console access{% endblock %}
+{% block crumbs %}Administration / <b>Console access</b>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="icon">{{ icon('users') }}</div>
+  <div class="grow"><h1>Console access</h1>
+    <div class="muted">Users come from the Hub. Give admins and data managers a Console password here; add read-only viewers for lab staff.</div></div>
+</div>
+<div class="card flush">
+  <table>
+    <tr><th>Name</th><th>Role</th><th>Console sign-in</th><th>Set / change Console password</th><th></th></tr>
+    {% for u in users %}
+    <tr>
+      <td><b>{{ u.full_name }}</b><div class="mono small muted">{{ u.username }}{{ ' · disabled on Hub' if not u.active }}</div></td>
+      <td>{{ u.role_label }}</td>
+      <td>{% if u.role == 'collector' %}<span class="muted small">Tablet only</span>
+          {% elif u.password_hash %}<span class="pill"><span class="dot green"></span>Allowed</span>
+          {% else %}<span class="pill"><span class="dot grey"></span>No password</span>{% endif %}</td>
+      <td>{% if u.role != 'collector' %}
+        <form method="post" action="{{ url_for('portal.access_password', uid=u.id) }}" style="display:flex;gap:6px">
+          <input type="password" name="password" placeholder="New password" autocomplete="new-password" style="height:34px;width:170px" required>
+          <button class="btn" style="height:34px;font-size:12.5px">Save</button></form>{% endif %}</td>
+      <td>{% if u.password_hash and u.id != me.id %}
+        <form method="post" action="{{ url_for('portal.access_revoke', uid=u.id) }}" onsubmit="return confirm('Remove Console access for {{ u.full_name }}?')">
+          <button class="btn" style="height:34px;font-size:12.5px">Remove access</button></form>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+<form class="card mt" method="post" action="{{ url_for('portal.access_add_viewer') }}" style="max-width:640px">
+  <h2>Add a read-only viewer</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+    <div class="field"><label>Full name</label><input type="text" name="full_name" required></div>
+    <div class="field"><label>Username</label><input type="text" name="username" required placeholder="e.g. lab.viewer"></div>
+  </div>
+  <div class="field"><label>Password (8+ characters, letters and numbers)</label><input type="password" name="password" autocomplete="new-password" required></div>
+  <button class="btn dark">Add viewer</button>
+</form>
+{% endblock %}

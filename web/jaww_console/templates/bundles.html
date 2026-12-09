@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import batch_pill %}
+{% block title %}Bundles & receipts{% endblock %}
+{% block crumbs %}Transfer / <b>Bundles &amp; receipts</b>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="icon">{{ icon('cloud') }}</div>
+  <div class="grow"><h1>Bundles &amp; receipts</h1><div class="muted">Everything imported from the Hub</div></div>
+  {% if items %}<a class="btn" href="{{ url_for('portal.receipts_download') }}">All receipts (zip)</a>{% endif %}
+</div>
+{% if gaps %}<div class="alert err">Missing bundle number(s): <b>{{ gaps|join(', ') }}</b>. Download them again from the Hub and import.</div>{% endif %}
+<div class="card flush">
+  <table>
+    <tr><th>#</th><th>Created on Hub</th><th>Imported</th><th>Records</th><th>Photos</th><th>Result</th><th></th></tr>
+    {% for b in items %}
+    <tr><td><b>{{ b.seq }}</b></td><td>{{ b.created_at|local }}<div class="small muted">{{ b.created_by }}</div></td>
+      <td>{{ b.imported_at|local }}</td><td>{{ b.record_count }}</td><td>{{ b.photo_count }}</td>
+      <td>{% if b.status == 'imported' %}<span class="pill"><span class="dot green"></span>OK</span>{% else %}<span class="pill" title="{{ b.detail }}"><span class="dot red"></span>Errors</span>{% endif %}
+        <div class="small muted">{{ b.detail }}</div></td>
+      <td><a class="btn" style="height:32px;font-size:12px" href="{{ url_for('portal.receipt_download', seq=b.seq) }}">Receipt</a></td></tr>
+    {% else %}<tr><td colspan="7" class="muted" style="padding:24px 16px">Nothing imported yet.</td></tr>{% endfor %}
+  </table>
+</div>
+
+<div class="grid g2 mt">
+  <div class="card flush">
+    <div style="padding:16px 16px 4px"><h2>Tablet syncs (from the Hub)</h2></div>
+    <table>
+      <tr><th>When</th><th>Who</th><th>Records</th><th></th></tr>
+      {% for b in batches %}<tr><td>{{ b.received_at|local }}</td><td>{{ b.username }}</td><td>{{ b.accepted }}/{{ b.record_count }}</td><td>{{ batch_pill(b) }}</td></tr>
+      {% else %}<tr><td colspan="4" class="muted">None yet.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card flush">
+    <div style="padding:16px 16px 4px"><h2>Tablets</h2></div>
+    <table>
+      <tr><th>Tablet</th><th>Last user</th><th>Last sync</th></tr>
+      {% for d in devices %}<tr><td class="small">{{ d.label or d.id }}</td><td>{{ d.last_user }}</td><td class="muted">{{ d.last_seen_at|ago }}</td></tr>
+      {% else %}<tr><td colspan="3" class="muted">None yet.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

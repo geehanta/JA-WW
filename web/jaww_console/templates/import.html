@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Import from Hub{% endblock %}
+{% block crumbs %}Transfer / <b>Import from Hub</b>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="icon">{{ icon('box') }}</div>
+  <div class="grow"><h1>Import from Hub</h1><div class="muted">Load bundles into the master database, then take the receipts back to the Hub</div></div>
+</div>
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+
+{% if results %}
+<div class="card flush">
+  <div style="padding:16px 16px 4px;display:flex;align-items:center;gap:12px">
+    <h2 style="flex:1;margin:0">Imported</h2>
+    <a class="btn dark" href="{{ url_for('portal.receipts_download', seqs=seqs) }}">{{ icon('check') }}Download receipts for the Hub</a>
+  </div>
+  <table>
+    <tr><th>Bundle</th><th>Records</th><th>Older copies skipped</th><th>Photos</th><th>Errors</th><th></th></tr>
+    {% for r in results %}
+    <tr><td><b>#{{ r.seq }}</b> <span class="small muted mono">{{ r.file_name }}</span></td>
+      <td>{{ r.imported|length }}</td><td>{{ r.stale|length }}</td><td>{{ r.photos }}</td>
+      <td>{% if r.errors %}<span class="pill" title="{{ r.errors }}"><span class="dot red"></span>{{ r.errors|length }}</span>{% else %}<span class="pill"><span class="dot green"></span>0</span>{% endif %}</td>
+      <td class="small muted">{{ 'Re-imported' if r.already }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="small muted" style="padding:0 16px 14px;margin:8px 0 0">Next: upload the receipts zip on the Hub's <b>Transfer to lab</b> page (step 3).</p>
+</div>
+{% endif %}
+
+<div class="grid mt" style="grid-template-columns:1fr 1fr">
+  <form class="card" method="post" enctype="multipart/form-data">
+    <h2>Upload a file</h2>
+    <p class="small muted" style="margin:0 0 12px">The <span class="mono">jaww-pack-…zip</span> or <span class="mono">jaww-bundle-…zip</span> you downloaded from the Hub. Several files are fine.</p>
+    <input type="file" name="files" accept=".zip" multiple required style="font:inherit;margin-bottom:12px;display:block">
+    <button class="btn dark">{{ icon('box') }}Import</button>
+  </form>
+  <form class="card" method="post">
+    <input type="hidden" name="source" value="inbox">
+    <h2>Import from the inbox folder</h2>
+    <p class="small muted" style="margin:0 0 6px">Zips copied into this folder on the server:</p>
+    <div class="mono small" style="word-break:break-all;margin-bottom:10px">{{ inbox }}</div>
+    {% if pending %}<p class="small" style="margin:0 0 12px">Waiting: {{ pending|join(', ') }}</p>{% else %}<p class="small muted" style="margin:0 0 12px">Empty.</p>{% endif %}
+    <button class="btn" {{ 'disabled' if not pending }}>Import {{ pending|length }} file{{ 's' if pending|length != 1 }}</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_bars.html" import bars %}
+{% block title %}Dashboard{% endblock %}
+{% block crumbs %}<b>Dashboard</b>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="icon">{{ icon('home') }}</div>
+  <div class="grow"><h1>Dashboard</h1><div class="muted">Master database · JA-WW field sampling</div></div>
+  <a class="btn" href="{{ url_for('portal.records_csv') }}">Export all (CSV)</a>
+</div>
+
+<div class="grid g4">
+  <div class="card kpi"><b>{{ total }}</b><span>Records in master</span></div>
+  <div class="card kpi"><b>{{ week }}</b><span>Collected in the last 7 days</span></div>
+  <div class="card kpi"><b>{{ collectors }}</b><span>Collectors · {{ photos }} photos</span></div>
+  <a class="card kpi {{ 'warn' if issues }}" href="{{ url_for('portal.health') }}"><b>{{ issues }}</b><span>Data issues needing action →</span></a>
+</div>
+
+<div class="grid g2 mt">
+  <div class="card">
+    <h2>Records collected · last 30 days</h2>
+    <div class="chart">
+      {% for d, n in series %}
+      <div class="col" title="{{ d.strftime('%d %b') }}: {{ n }}">
+        <span>{{ n if n }}</span>
+        <i class="{{ 'zero' if not n }}" style="height:{{ (n / peak * 120)|round|int }}px"></i>
+        <span>{{ d.strftime('%d') if loop.index0 % 3 == 0 else '' }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Latest import</h2>
+    {% if last_import %}
+      <p style="margin:6px 0 2px;font-size:20px;font-weight:700">Bundle #{{ last_import.seq }}</p>
+      <p class="muted small" style="margin:0 0 12px">{{ last_import.imported_at|local }} · {{ last_import.imported_at|ago }}<br>{{ last_import.detail }}</p>
+    {% else %}<p class="muted">Nothing imported yet.</p>{% endif %}
+    {% if gaps %}<div class="alert err small">Missing bundle(s): {{ gaps|join(', ') }}</div>{% endif %}
+    {% if can_import %}<a class="btn dark" href="{{ url_for('portal.import_page') }}">{{ icon('box') }}Import from Hub</a>{% endif %}
+  </div>
+</div>
+
+<div class="grid mt" style="grid-template-columns:repeat(2,1fr)">
+  <div class="card"><h2>By category</h2>{{ bars(by_cat) }}</div>
+  <div class="card"><h2>By collector</h2>{{ bars(by_who) }}</div>
+  <div class="card"><h2>Wastewater · sampling location</h2>{{ bars(by_loc) }}</div>
+  <div class="card"><h2>Feces · species</h2>{{ bars(by_species) }}</div>
+</div>
+
+<div class="card mt">
+  <h2>Sample locations</h2>
+  <div id="map" style="height:420px;border-radius:12px;background:var(--chip)"></div>
+  <p class="small muted" style="margin:8px 0 0">Latest samples with GPS (up to 1,500). Map tiles need internet access; markers show either way.</p>
+</div>
+
+{# Leaflet 1.9.4 is bundled in static/leaflet so the map works without internet (tiles still need it). #}
+<link rel="stylesheet" href="{{ url_for('static', filename='leaflet/leaflet.css') }}">
+<script src="{{ url_for('static', filename='leaflet/leaflet.js') }}"></script>
+<script>
+  (function () {
+    var pts = {{ points|safe }};
+    if (!window.L) { document.getElementById("map").innerHTML = '<div style="padding:24px" class="muted">Map library failed to load.</div>'; return; }
+    var map = L.map("map", { scrollWheelZoom: false });
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+    var colors = { wastewater: "#0D9488", feces: "#D97706" };
+    var bounds = [];
+    pts.forEach(function (p) {
+      L.circleMarker([p.lat, p.lon], { radius: 6, weight: 1.5, color: "#fff",
+        fillColor: colors[p.c] || "#6B7078", fillOpacity: .9 })
+        .bindPopup('<a href="' + p.u + '">' + p.t.replace(/</g, "&lt;") + "</a>").addTo(map);
+      bounds.push([p.lat, p.lon]);
+    });
+    if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+    else map.setView([-0.09, 34.77], 11); // Kisumu
+  })();
+</script>
+{% endblock %}
